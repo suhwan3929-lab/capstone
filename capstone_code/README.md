@@ -38,6 +38,12 @@
 
 ---
 
+## 장치별 사용 안내
+
+- [Pi 실행 환경](docs/pi_runtime.md) · [Pi·Jetson 자동 실행](systemd/README.md)
+- [무선 IMU 수신 설정](docs/wireless_imu.md) · [외부 발송 없이 실제 센서 확인](docs/offline_sensor_gui_check.md)
+- [PC 위치·Pi GPS 시험](docs/discord_receiver_check.md) · [사고 조치 후 감시 재개](docs/incident_recovery.md)
+
 ## 빠른 시작 — Ubuntu Pi / 개발 PC
 
 `.py`가 텍스트 편집기로 열리는 것은 정상이다. 실행은 터미널에서 한다.
@@ -90,7 +96,7 @@ SSH 설치·APT 잠금은 [Ubuntu 원격접속](docs/remote_access.md),
 python tests/run_all.py
 ```
 
-실행 결과의 통과/실패 수를기록한다. `tipover_monitor.py`를 건드렸다면 특히 필수다.
+실행 결과의 통과/실패 수를 기록한다. `tipover_monitor.py`를 건드렸다면 특히 필수다.
 Discord 봇 연결과 실기 검증은 [최종 테스트.md](../최종%20테스트.md)의 P8을 따른다.
 
 ---
@@ -153,7 +159,7 @@ python safety_monitor.py --list-scenarios
 | `tools/replay.py` | **로그 재생 + 임계값 스윕** | rqt / PlotJuggler |
 | `tools/lidar_probe.py` | **LiDAR 프레임 포맷 판별** | 불필요 |
 | `tools/analyze_logs.py` | 시나리오별 통계 · 그래프 | rqt |
-| `tests/` | 테스트 43종 | 유지 |
+| `tests/` | 자동 회귀 테스트 | 유지 |
 | `jetson/` | ROS 2 브리지 노드 · launch | — |
 | `systemd/` | 프로세스 감시 유닛 | launch `respawn` |
 | `legacy/` | 이전 단일 프로세스 버전 (참고용) | — |
@@ -218,7 +224,7 @@ python tools/analyze_logs.py     # 시나리오별 통계 + 그래프 PNG
 ```
 
 > **선행 조건:** 가속도계 측정범위(FSR)가 ±16 g 이상인지 먼저 확인할 것.
-> ±2 g / ±4 g로 설정돼 있으면 2.8 g 임계값에 원리적으로 도달하지 못한다.
+> 충격 판정은 세 축의 합성 가속도를 사용한다. 한 축이라도 포화되면 충격 크기를 과소평가할 수 있다.
 > `safety_monitor.py` 시작 시 자동 진단이 돌아가며, 정지 상태에서 1 g가 아니면 경고한다.
 
 ---
@@ -292,14 +298,8 @@ python safety_monitor.py --calibrate      # 수평 정지 상태에서 실행
 프로세스 격리와 자동 재시작은 [`systemd/README.md`](systemd/README.md) 참고.
 Jetson 설정은 [`jetson/README.md`](jetson/README.md) 참고.
 
-**배포 후 반드시 검증할 것:**
-
-```bash
-sudo systemctl stop walker-ui        # UI를 죽인다
-journalctl -u walker-safety -f         # fall은 아무 일 없이 계속 도는가?
-```
-
----
+데스크톱 GUI를 다시 시작하는 동안에도 `systemctl is-active walker-safety.service`가
+`active`를 반환하고 감시 로그가 갱신되는지 확인한다.
 
 ## 남은 과제
 
@@ -311,7 +311,7 @@ journalctl -u walker-safety -f         # fall은 아무 일 없이 계속 도는
 | **부저 · 진동 · LED 실배선** | ⚠ 코드는 완성. GPIO 핀 번호 확인 후 결선만 하면 된다 |
 | **취소 / SOS 물리 버튼** | ⚠ 코드는 완성. BOM에 버튼 2개 추가 필요 |
 | **전원·잔량 관리** | 65 W·40,000 mAh 보조배터리 2개로 Pi/Jetson 각각 공급. 계측 백엔드는 `null`, 잔량 기반 자동 종료는 끔. 출력 규격·케이블·실제 사용시간 확인 필요 |
-| **단차 감지 실측 검증** | ⚠ 3D PointCloud2 모드 + 아래로 틸트 장착이 전제 |
+| **전방 3D 표시** | 지면과 평행하게 설치한 센서의 좌우 방향과 시야를 최종 장착 상태에서 확인 |
 | **듀얼 LiDAR 외부 캘리브레이션** | ❌ 미착수 (P2) |
 | **의료기기 아님 면책 · 위치정보 동의 절차** | ❌ 문서 작업 (계획서 리뷰 §4.3) |
 | **무게중심 · 전도각 검토** | ❌ 기구 설계 (계획서 리뷰 §5.6) |

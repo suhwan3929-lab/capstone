@@ -3,11 +3,41 @@
 Jetson은 ROS 2 LiDAR 처리, Raspberry Pi는 Python 안전 감시와 1024×600 가로 대시보드를 담당한다.
 게시 기준 브랜치는 **main**이다. GitHub 코드 반영과 실제 장치 적용은 각각 확인한다.
 
-## 2026-11-06 현재 점검 상태
+## 2026-12-14 최종 코드 정리
 
-**GPS·IMU 개별 수신과 기존 웹훅의 문자·실제 GPS 지도 수신을 확인했다. Pi 안전서비스는 재부팅 뒤에도 active였다.**
+Jetson은 좌우 CygLiDAR D2의 거리 요약과 전방 3D 점군을 Pi로 보낸다.
+Pi는 화면 표시와 안전 감시를 별도 프로세스로 실행한다. 센서는 지면과 평행하게 설치하며,
+3D 점군은 사용자가 가려진 전방을 화면으로 확인하는 데 쓴다.
 
-화면은 **같은 전원에서 USB 장치를 제거하고 켠 뒤 복구**됐다. **전원 문제 해결은 사용자 요청으로 보류**하며, 전체 장치 연결 상태의 반복 기동·실제 GUI SOS 전달·최종 장착각·장시간 운용은 미완료다. [최신 진행 현황](capstone_code/docs/progress_2026-11-06.md)과 [후속 트러블슈팅 18개 사례](capstone_code/docs/troubleshooting_history_20261106.md)에 확인 경계를 기록했다.
+| 기능 | 구현 및 확인 범위 |
+| --- | --- |
+| 전방 표시 | 거리 요약 UDP 9100, 표시 전용 점군 UDP 9103. 정면 화면의 좌우 방향을 보정했다. |
+| 전도 의심·SOS | IMU 입력, 사용자 응답과 신고 처리 경로를 PC에서 시험했다. 실물 보행기 장착 보정과 실제 GUI SOS 수신은 추가 확인이 필요하다. |
+| 위치 알림 | Pi GPS와 Windows 위치 시험을 구분한다. PC는 위치가 유효할 때만 전송하며 지도 이미지 생성 실패 시 좌표와 링크를 사용한다. |
+| 전원 | Pi와 Jetson에 각각 보조배터리를 사용한다. 잔량 통신과 자동 종료는 비활성 상태다. |
+
+**PC 검증** · Windows, Python 3.12.7에서 `capstone_code` 폴더의 `python tests/run_all.py -v`로 237개 통과, 0개 실패.
+위치 및 Discord 시험은 모의 응답을 사용했다.
+
+**장치 기록** · 11월에 양쪽 점군 표시와 유선 재연결, GPS·IMU 수신, 웹훅 문자와 GPS 지도 수신,
+재부팅 후 Pi 안전 서비스 동작을 확인했다. USB 장치를 제거한 뒤 화면이 복구됐으나 저전압 원인은 미확정이다.
+전체 장치 연결 상태의 반복 기동과 장시간 운용은 추가 시험이 필요하다.
+[Jetson 설정과 시험](capstone_code/docs/jetson_setup_20261105.md) · [Pi 실기 기록](capstone_code/docs/progress_2026-11-06.md)
+
+### 실행 안내
+
+- [Pi 환경 준비](capstone_code/docs/pi_runtime.md) · [부팅 시 자동 실행](capstone_code/systemd/README.md)
+- [무선 IMU 설정](capstone_code/docs/wireless_imu.md) · [외부 발송 없이 센서 점검](capstone_code/docs/offline_sensor_gui_check.md)
+- [Windows 위치 시험](capstone_code/docs/discord_receiver_check.md) · [Pi GPS 지도 시험](capstone_code/docs/webhook_gps_map_test.md)
+- [배터리 계측 범위](capstone_code/docs/battery.md) · [전력계 기반 잔량 추정 계획](capstone_code/docs/power_meter_estimation.md)
+
+저장소의 기본 IMU 설정은 기존 유선 장치용 `wired` / 115200이다. 무선 V6 시험 장치는
+[설정 예제](capstone_code/config_local.py.example)를 참고해 `config_local.py`에 `wireless` / 921600,
+채널 100, ID 0, `IMU_CONFIGURE_ON_CONNECT = False`를 지정한다.
+
+## 2026-11-06 장치 점검 기록
+
+[후속 트러블슈팅 18개 사례](capstone_code/docs/troubleshooting_history_20261106.md)에 문제별 증상과 확인 결과를 기록했다.
 
 ## 2026-11-04 GUI·LiDAR 변경
 
@@ -39,4 +69,4 @@ Jetson은 ROS 2 LiDAR 처리, Raspberry Pi는 Python 안전 감시와 1024×600 
 - [이전 진행 기록: 2026-10-18](capstone_code/docs/progress_2026-10-18.md)
 - [단계별 최종 시험](최종%20테스트.md)
 
-개인 설정·로그·원본 센서 캡처·Python 환경은 게시하지 않는다. main의 무선 IMU·지도·웹훅 후속 변경과 실기 결과는 최신 진행 문서에서 확인한다. 작업 원본의 독립 변경 전체가 게시됐다고 가정하지 않는다.
+개인 설정, 인증정보, 실행 로그, 원본 센서 캡처와 Python 가상환경은 각 장치에서 관리한다.

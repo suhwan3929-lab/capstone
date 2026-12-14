@@ -10,6 +10,12 @@
 
 ---
 
+## 설치와 시험
+
+- [Pi 실행 환경](pi_runtime.md) · [자동 실행 설치](../systemd/README.md) · [Jetson 구동 기록](jetson_setup_20261105.md)
+- [무선 IMU](wireless_imu.md) · [Pi 단독 시험](offline_sensor_gui_check.md) · [Discord 위치 시험](discord_receiver_check.md)
+- [보조배터리 구성](battery.md) · [전력계 기반 잔량 추정 계획](power_meter_estimation.md)
+
 ## 처음 보는 사람이 읽는 순서
 
 1. [`../README.md`](../README.md) — 시스템 전체 구조와 실행법
