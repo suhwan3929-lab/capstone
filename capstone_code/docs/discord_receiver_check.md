@@ -1,4 +1,21 @@
-# Pi에서 기존 Discord 봇의 수신 시험
+# Discord 시험 메시지 수신 확인
+
+## Windows PC 위치 시험
+
+capstone_code 폴더에서 실행한다. 첫 명령은 도움말만 표시한다.
+두 번째 명령은 Windows가 추정한 위치, 측정 시각, 보고 정확도와 지도 링크를 지정한 채널에 전송한다.
+지도 이미지도 필요하면 두 번째 명령 끝에 `--map-image`를 붙인다. 주변 타일을 OpenStreetMap에 요청하고 PC에서 핀과 정확도 범위를 그린다.
+
+```powershell
+python tools/discord_test.py --help
+python tools/discord_test.py --send --prompt --location
+```
+
+위치 권한이 없거나 좌표가 잘못됐거나 측정값이 120초를 넘기면 전송을 중단한다.
+지도 이미지 생성에만 실패하면 좌표와 링크를 전송한다. PC 위치는 Windows의 추정값이다.
+[Pi GPS 수신 시험](webhook_gps_map_test.md)은 `--gps-location`을 사용하며 `--location`과 함께 지정할 수 없다.
+
+## Pi에서 기존 Discord 봇의 문자 수신 시험
 
 별도 PuTTY 창에서 실행한다. 현재 --no-notify로 실행 중인 안전감시 시험은 유지할 수 있다.
 전송 도구는 별도 프로세스이며 알림 워커를 시작하거나 기존 전송 대기 기록을 읽지 않는다.

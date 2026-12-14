@@ -15,11 +15,22 @@ LIDAR_SOURCE = "serial"
 # /dev/ttyUSB0 번호는 부팅 순서에 따라 바뀐다.
 #
 # IMU_PORT = "/dev/walker_imu"
+# V6 송신기와 기존 수신기에서 100-0 및 숫자 9개가 이미 출력되는 경우
+# IMU_BAUD = 921600
+# IMU_PROTOCOL = "wireless"
+# IMU_CHANNEL = 100
+# IMU_SENSOR_ID = 0
+# IMU_CONFIGURE_ON_CONNECT = False  # 수신기에 설정 명령을 보내지 않음
 # GPS_PORT = "/dev/walker_gps"
+# GPS_BAUD = 115200
 # LIDAR_SOURCE = "udp"          # LiDAR는 Jetson의 ROS 2 노드에서 받는다
 
+# 유선 EBIMU-9DOFV6는 위 무선 설정 대신 아래 두 값을 사용한다.
+# IMU_PROTOCOL = "wired"
+# IMU_BAUD = 115200             # 실제 유선 센서 설정에 맞춘다
+
 # ── IMU 장착각 보정 ──────────────────────────────
-# `python fall_monitor.py --calibrate` 로 측정한 값을 넣으세요.
+# `python safety_monitor.py --calibrate` 로 측정한 값을 넣으세요.
 # 보행기에 기울여 달았다면 이 값이 0이 아닙니다.
 # MOUNT_ROLL_OFFSET_DEG  = 0.0
 # MOUNT_PITCH_OFFSET_DEG = 0.0
